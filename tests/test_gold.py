@@ -79,6 +79,41 @@ def test_reconciliacao_detecta_linha_faltando_na_gold(spark, gold_criado):
     assert divergentes == ["a"]
 
 
+COMENTARIOS_ESPERADOS = {
+    CHUVA: [
+        "cidade",
+        "ano",
+        "mes",
+        "precipitacao_total_mm",
+        "dias_com_chuva",
+    ],
+    CALOR: ["cidade", "ano", "dias_acima_35c"],
+}
+
+
+def test_todas_as_colunas_gold_tem_comentario(spark, gold_criado):
+    for tabela, colunas in COMENTARIOS_ESPERADOS.items():
+        campos = {campo.name: campo for campo in spark.table(tabela).schema.fields}
+        assert set(campos) == set(colunas), tabela
+        for nome in colunas:
+            assert campos[nome].metadata.get("comment"), f"{tabela}.{nome} sem COMMENT"
+
+
+def test_comentarios_sobrevivem_a_recriacao(spark, gold_criado, fonte):
+    gold.criar_gold(spark, fonte, CHUVA, CALOR)  # segunda execucao
+
+    campos = {campo.name: campo for campo in spark.table(CHUVA).schema.fields}
+    assert campos["precipitacao_total_mm"].metadata.get("comment")
+
+
+def test_dividir_comandos_separa_por_ponto_e_virgula():
+    script = "CREATE TABLE t AS SELECT 1;\n\nALTER TABLE t ALTER COLUMN c COMMENT 'x';\n"
+    assert gold.dividir_comandos(script) == [
+        "CREATE TABLE t AS SELECT 1",
+        "ALTER TABLE t ALTER COLUMN c COMMENT 'x'",
+    ]
+
+
 def test_sql_das_tabelas_usa_create_or_replace_com_comment():
     for nome in ("chuva_mensal_por_cidade", "dias_calor_extremo"):
         sql = gold.carregar_sql(nome)

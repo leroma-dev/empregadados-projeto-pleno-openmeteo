@@ -25,14 +25,24 @@ def montar_sql(nome: str, tabela_silver: str, tabela_destino: str) -> str:
     return carregar_sql(nome).format(silver=tabela_silver, destino=tabela_destino)
 
 
+def dividir_comandos(script: str) -> list[str]:
+    """Separa um script SQL em comandos. Os scripts da Gold nao usam ';' dentro de strings."""
+    return [comando.strip() for comando in script.split(";") if comando.strip()]
+
+
+def executar_script(spark: SparkSession, script: str) -> None:
+    for comando in dividir_comandos(script):
+        spark.sql(comando)
+
+
 def criar_gold(
     spark: SparkSession,
     tabela_silver: str = config.TABELA_SILVER,
     tabela_chuva: str = config.TABELA_GOLD_CHUVA,
     tabela_calor: str = config.TABELA_GOLD_CALOR,
 ) -> None:
-    spark.sql(montar_sql("chuva_mensal_por_cidade", tabela_silver, tabela_chuva))
-    spark.sql(montar_sql("dias_calor_extremo", tabela_silver, tabela_calor))
+    executar_script(spark, montar_sql("chuva_mensal_por_cidade", tabela_silver, tabela_chuva))
+    executar_script(spark, montar_sql("dias_calor_extremo", tabela_silver, tabela_calor))
 
 
 def _comparar(esperado: DataFrame, obtido: DataFrame, chaves: list[str]) -> DataFrame:
