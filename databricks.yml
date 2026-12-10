@@ -1,0 +1,107 @@
+# Databricks Asset Bundle do lakehouse de clima (Open-Meteo).
+#
+# Job com quatro tasks em sequencia: extract -> bronze -> silver -> gold.
+# bronze e silver rodam uma iteracao por cidade (for_each_task), cada uma com
+# checkpoint proprio. A silver roda em serie (concurrency 1) porque os MERGEs
+# gravam na mesma tabela.
+#
+# Comandos sempre com --profile explicito (nunca deixar a CLI escolher um perfil):
+#   databricks bundle validate --target dev --profile climaopenmeteo
+#   databricks bundle deploy   --target dev --profile climaopenmeteo
+#   databricks bundle run clima_openmeteo --target dev --profile climaopenmeteo
+
+bundle:
+  name: clima_openmeteo
+
+sync:
+  exclude:
+    - .venv/**
+    - spec/**
+    - .pytest_cache/**
+    - "**/__pycache__/**"
+
+variables:
+  catalogo:
+    description: Catalogo do Unity Catalog. Deve ser igual a CATALOGO em src/clima/config.py
+    default: clima_openmeteo
+  inicio:
+    description: Primeiro dia do periodo (YYYY-MM-DD)
+    default: "2025-01-01"
+  fim:
+    description: Ultimo dia do periodo (YYYY-MM-DD)
+    default: "2025-12-31"
+  cidades:
+    description: Lista JSON das cidades a processar (chaves de CIDADES)
+    default: '["sao_paulo","rio_de_janeiro","belo_horizonte","curitiba","fortaleza","campinas_sp","manaus_am"]'
+
+targets:
+  dev:
+    mode: development
+    default: true
+
+resources:
+  jobs:
+    clima_openmeteo:
+      name: clima_openmeteo
+      max_concurrent_runs: 1
+      parameters:
+        - name: inicio
+          default: ${var.inicio}
+        - name: fim
+          default: ${var.fim}
+        - name: reextrair
+          default: "false"
+        - name: cidades
+          default: ${var.cidades}
+      environments:
+        - environment_key: default
+          spec:
+            environment_version: "4"
+      tasks:
+        - task_key: extract
+          environment_key: default
+          notebook_task:
+            notebook_path: ./notebooks/01_extract.py
+            base_parameters:
+              inicio: "{{job.parameters.inicio}}"
+              fim: "{{job.parameters.fim}}"
+              reextrair: "{{job.parameters.reextrair}}"
+
+        - task_key: bronze
+          depends_on:
+            - task_key: extract
+          for_each_task:
+            inputs: "{{job.parameters.cidades}}"
+            concurrency: 7
+            task:
+              task_key: bronze_cidade
+              environment_key: default
+              notebook_task:
+                notebook_path: ./notebooks/02_bronze.py
+                base_parameters:
+                  cidade: "{{input}}"
+                  inicio: "{{job.parameters.inicio}}"
+                  fim: "{{job.parameters.fim}}"
+
+        - task_key: silver
+          depends_on:
+            - task_key: bronze
+          for_each_task:
+            inputs: "{{job.parameters.cidades}}"
+            concurrency: 1
+            task:
+              task_key: silver_cidade
+              environment_key: default
+              notebook_task:
+                notebook_path: ./notebooks/03_silver.py
+                base_parameters:
+                  cidade: "{{input}}"
+                  inicio: "{{job.parameters.inicio}}"
+                  fim: "{{job.parameters.fim}}"
+
+        - task_key: gold
+          depends_on:
+            - task_key: silver
+          environment_key: default
+          notebook_task:
+            notebook_path: ./notebooks/04_gold.py
