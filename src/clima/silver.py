@@ -33,6 +33,7 @@ COLUNAS_SILVER = [
     "temp_min_c",
     "precipitacao_mm",
     "extraido_em",
+    "coleta_em",
     "hash_conteudo",
     "dq_temperatura_suspeita",
     "_atualizado_em",
@@ -46,6 +47,7 @@ CREATE TABLE IF NOT EXISTS {tabela} (
   temp_min_c DOUBLE COMMENT 'Temperatura mínima do dia, em °C',
   precipitacao_mm DOUBLE COMMENT 'Precipitação total do dia, em mm',
   extraido_em TIMESTAMP COMMENT 'Quando a extração gerou este registro (UTC). É a versão usada no MERGE',
+  coleta_em TIMESTAMP COMMENT 'Quando o arquivo foi ingerido na Bronze (_ingerido_em). Desempata versões com a mesma extraido_em',
   hash_conteudo STRING COMMENT 'SHA-256 dos valores do dia (temp_max_c, temp_min_c, precipitacao_mm). O MERGE só atualiza se mudar',
   dq_temperatura_suspeita BOOLEAN COMMENT 'Verdadeiro se a máxima ou a mínima estão fora de -40 °C a 50 °C',
   _atualizado_em TIMESTAMP COMMENT 'Quando o MERGE gravou esta versão'
@@ -72,7 +74,11 @@ SQL_MERGE = """
 MERGE INTO {tabela} AS t
 USING origem AS s
 ON t.cidade = s.cidade AND t.data = s.data
-WHEN MATCHED AND s.extraido_em > t.extraido_em AND s.hash_conteudo <> t.hash_conteudo
+WHEN MATCHED AND s.hash_conteudo <> t.hash_conteudo
+  AND (
+    s.extraido_em > t.extraido_em
+    OR (s.extraido_em = t.extraido_em AND s.coleta_em > t.coleta_em)
+  )
   THEN UPDATE SET *
 WHEN NOT MATCHED THEN INSERT *
 """
@@ -101,6 +107,7 @@ def explodir(bronze: DataFrame) -> DataFrame:
         bronze.select(
             F.col("cidade"),
             F.to_timestamp(F.col("extraido_em")).alias("extraido_em"),
+            F.to_timestamp(F.col("_ingerido_em")).alias("coleta_em"),
             F.explode(dias).alias("d"),
         )
         .select(
@@ -110,6 +117,7 @@ def explodir(bronze: DataFrame) -> DataFrame:
             F.col("d.temp_min_c").cast("double").alias("temp_min_c"),
             F.col("d.precipitacao_mm").cast("double").alias("precipitacao_mm"),
             "extraido_em",
+            "coleta_em",
         )
     )
 
@@ -147,7 +155,9 @@ def transformar(
     contagens["escopo_dentro"] = dentro.count()
 
     # Dedup: fica com a maior extraido_em por (cidade, data).
-    janela = Window.partitionBy("cidade", "data").orderBy(F.col("extraido_em").desc())
+    janela = Window.partitionBy("cidade", "data").orderBy(
+        F.col("extraido_em").desc(), F.col("coleta_em").desc()
+    )
     dedup = (
         dentro.withColumn("_ordem", F.row_number().over(janela))
         .where(F.col("_ordem") == 1)

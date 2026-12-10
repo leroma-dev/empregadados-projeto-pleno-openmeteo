@@ -49,6 +49,7 @@ def fabricar_envelope():
         temp_min=20.0,
         precipitacao=1.0,
         extraido_em="2026-12-10T15:30:05Z",
+        ingerido_em="2026-12-10T15:45:00Z",
     ):
         dias = calendar.monthrange(ano, mes)[1]
         daily = {
@@ -62,6 +63,7 @@ def fabricar_envelope():
             "ano_mes": f"{ano:04d}-{mes:02d}",
             "fonte": "https://archive-api.open-meteo.com/v1/archive",
             "extraido_em": extraido_em,
+            "_ingerido_em": ingerido_em,
             "dias_esperados": dias,
             "dias_recebidos": dias,
             "sha256_resposta": "nao-usado-na-silver",

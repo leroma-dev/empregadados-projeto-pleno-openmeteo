@@ -183,3 +183,65 @@ def test_versao_antiga_que_chega_depois_nao_sobrescreve(
     assert metricas == {"merge_atualizadas": 0, "merge_inseridas": 0}
     valores = {linha.precipitacao_mm for linha in spark.table(TABELA).collect()}
     assert valores == {2.0}
+
+
+# --- coleta_em: desempate por ingestao ---------------------------------------
+
+C1 = "2026-12-10T11:00:00Z"
+C2 = "2026-12-10T12:00:00Z"
+
+
+def test_coleta_em_vem_do_ingerido_em_da_bronze(
+    spark, tabelas_limpas, carregar_bronze, fabricar_envelope
+):
+    bronze = carregar_bronze([fabricar_envelope(mes=1, ingerido_em=C1)])
+    rodar(spark, bronze)
+
+    # Compara no Spark para nao depender do fuso da sessao.
+    iguais = spark.sql(
+        f"SELECT count(*) AS n FROM {TABELA} WHERE coleta_em = to_timestamp('{C1}')"
+    ).collect()[0].n
+    assert iguais == 31
+
+
+def test_dedup_desempata_por_coleta_em_quando_extraido_em_empata(
+    spark, carregar_bronze, fabricar_envelope
+):
+    antiga_coleta = fabricar_envelope(precipitacao=1.0, extraido_em=T1, ingerido_em=C1)
+    nova_coleta = fabricar_envelope(precipitacao=3.0, extraido_em=T1, ingerido_em=C2)
+    bronze = carregar_bronze([antiga_coleta, nova_coleta])
+
+    resultado = silver.transformar(bronze, INICIO, FIM, HOJE)
+
+    valores = {linha.precipitacao_mm for linha in resultado.origem.collect()}
+    assert valores == {3.0}
+
+
+def test_merge_desempata_por_coleta_em_quando_extraido_em_empata(
+    spark, tabelas_limpas, carregar_bronze, fabricar_envelope
+):
+    rodar(spark, carregar_bronze([fabricar_envelope(precipitacao=1.0, extraido_em=T1, ingerido_em=C1)]))
+
+    _, metricas = rodar(
+        spark,
+        carregar_bronze([fabricar_envelope(precipitacao=3.0, extraido_em=T1, ingerido_em=C2)]),
+    )
+
+    assert metricas == {"merge_atualizadas": 31, "merge_inseridas": 0}
+    valores = {linha.precipitacao_mm for linha in spark.table(TABELA).collect()}
+    assert valores == {3.0}
+
+
+def test_merge_nao_troca_por_coleta_mais_antiga_com_mesma_extraido_em(
+    spark, tabelas_limpas, carregar_bronze, fabricar_envelope
+):
+    rodar(spark, carregar_bronze([fabricar_envelope(precipitacao=3.0, extraido_em=T1, ingerido_em=C2)]))
+
+    _, metricas = rodar(
+        spark,
+        carregar_bronze([fabricar_envelope(precipitacao=1.0, extraido_em=T1, ingerido_em=C1)]),
+    )
+
+    assert metricas == {"merge_atualizadas": 0, "merge_inseridas": 0}
+    valores = {linha.precipitacao_mm for linha in spark.table(TABELA).collect()}
+    assert valores == {3.0}
