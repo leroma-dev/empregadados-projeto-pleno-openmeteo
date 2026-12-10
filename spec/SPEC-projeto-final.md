@@ -52,6 +52,10 @@ Leia a documentação antes de codificar: limite de uso por pedido e por dia, fo
 3. **Conferência contra a API:** para cada arquivo, o número de datas em `daily.time` deve ser igual ao número de dias do mês (ou do intervalo). Todos os arrays de `daily` devem ter o mesmo tamanho. Se não baterem, a task falha.
 4. Gere uma linha de log por arquivo: cidade, mês, nº de dias esperados, nº de dias recebidos.
 5. A chamada à API é feita com retentativa limitada e espera entre pedidos. Não rode em loop sem pausa.
+6. **Política de reexecução (B + C):**
+   - **Padrão (B): pular o que já existe.** Se `clima/<cidade>/<ano>-<mes>.json` existe e passa na conferência da regra 3, a extração não chama a API. Uma segunda execução faz 0 chamadas, 0 linhas novas na Bronze e 0 linhas mexidas na Silver.
+   - **Reextração explícita (C):** widget `reextrair = true` (no notebook `01_extract` e em `base_parameters` do Job). Grava um novo snapshot `<ano>-<mes>__<extraido_em>.json`. **Nunca sobrescreve** arquivo existente.
+   - **Motivo:** sobrescrever no mesmo caminho faz o Auto Loader ignorar a versão alterada, pois ele já marcou o arquivo como processado. A mudança se perderia sem erro.
 
 ## 5. Bronze parametrizada (requisito 3)
 
@@ -67,7 +71,8 @@ Leia a documentação antes de codificar: limite de uso por pedido e por dia, fo
 - Ingestão com **Auto Loader** (`cloudFiles`, formato JSON) da landing para `<catalogo>.bronze.clima_raw`.
 - Checkpoint **por cidade**: `/Volumes/<catalogo>/bronze/checkpoints/clima/<cidade>`. Um checkpoint compartilhado entre cidades quebra quando as tasks rodam em paralelo.
 - Colunas técnicas: `_arquivo`, `_ingerido_em`, `cidade`.
-- **Esperado:** na segunda execução com a mesma cidade, **0 linhas novas**.
+- **Esperado:** na segunda execução com a mesma cidade, **0 linhas novas**. Sem reextração, a extração também faz 0 chamadas à API.
+- **Revisões:** só chegam à Bronze com reextração (regra 6 da seção 4). O arquivo novo é ingerido como linhas novas, com `_arquivo` apontando para o snapshot. A Bronze não apaga versões antigas.
 
 ## 6. Silver com contrato (requisito 4)
 
@@ -81,6 +86,7 @@ CREATE TABLE IF NOT EXISTS <catalogo>.silver.clima_diario (
   temp_min_c       DOUBLE  COMMENT 'Temperatura mínima do dia, em °C',
   precipitacao_mm  DOUBLE  COMMENT 'Precipitação total do dia, em mm',
   extraido_em      TIMESTAMP COMMENT 'Quando a extração gerou este registro (UTC). É a versão usada no MERGE',
+  hash_conteudo    STRING  COMMENT 'SHA-256 dos valores do dia (temp_max_c, temp_min_c, precipitacao_mm). O MERGE só atualiza se mudar',
   _atualizado_em   TIMESTAMP COMMENT 'Quando o MERGE gravou esta versão'
 )
 COMMENT 'Uma linha por cidade e dia, na versão mais recente extraída. Escopo: período e cidades do parâmetro'
@@ -90,7 +96,7 @@ COMMENT 'Uma linha por cidade e dia, na versão mais recente extraída. Escopo: 
 
 **Chave do MERGE:** `(cidade, data)`.
 
-**Versão:** o critério é `extraido_em`. A API não traz campo de última atualização por dia, então a decisão é esta. Escreva no README que ela foi escolhida e por quê.
+**Versão:** o critério é `extraido_em`. A API não traz campo de última atualização por dia, então a decisão é esta. Escreva no README que ela foi escolhida e por quê. O `hash_conteudo` (SHA-256 dos valores do dia) evita reescrever linhas cujos valores não mudaram, mesmo quando a extração é nova.
 
 **Regras de conversão:** strings de data viram `DATE`; números viram `DOUBLE`; a Bronze não é alterada.
 
@@ -102,11 +108,12 @@ COMMENT 'Uma linha por cidade e dia, na versão mais recente extraída. Escopo: 
 MERGE INTO <catalogo>.silver.clima_diario AS t
 USING origem AS s
 ON t.cidade = s.cidade AND t.data = s.data
-WHEN MATCHED AND s.extraido_em > t.extraido_em THEN UPDATE SET *
+WHEN MATCHED AND s.extraido_em > t.extraido_em AND s.hash_conteudo <> t.hash_conteudo THEN UPDATE SET *
 WHEN NOT MATCHED THEN INSERT *
 ```
 
-- **Esperado:** o segundo `MERGE` com a mesma origem mexe em **0 linhas**.
+- **Esperado:** o segundo `MERGE` com a mesma origem mexe em **0 linhas**. Com reextração sem mudança de valor, também mexe em **0 linhas**, porque o `hash_conteudo` é igual.
+- **Dedup e hash:** o `hash_conteudo` é calculado na Silver, a partir dos valores do dia. A Bronze não é alterada.
 - **Escopo escrito com contagem:** o notebook registra quantas linhas vieram da Bronze, quantas ficaram depois do filtro de escopo e por quê (ex.: datas futuras, dias fora do período pedido). Os números vão para o README.
 
 ## 7. Data quality na Silver (requisito 5)
@@ -184,7 +191,8 @@ databricks bundle run <nome-do-job> --target dev --profile <perfil>
    `databricks bundle run <nome-do-job> --target dev --profile <perfil>`, com o nome definido no `databricks.yml`
 6. Para outra cidade ou outro período, rode pela interface do Job com *Run now with different parameters*, passando `cidade`, `inicio` e `fim`.
 7. Acompanhe a execução em Workflows. As quatro tasks (`extract`, `bronze`, `silver`, `gold`) devem ficar verdes. Confira as contagens com o README e tire o print do run.
-8. Rode o Job uma segunda vez com os mesmos parâmetros. A Bronze e o segundo `MERGE` da Silver devem reportar **0 linhas novas**.
+8. Rode o Job uma segunda vez com os mesmos parâmetros. Pela política B, a extração faz **0 chamadas** à API, a Bronze reporta **0 linhas novas** e o segundo `MERGE` da Silver mexe em **0 linhas**.
+9. Para testar revisões, rode o Job com `reextrair = true`. A Bronze ingere os snapshots novos, e a Silver só muda as linhas cujo `hash_conteudo` mudou.
 
 **Se alguma task falhar:** registre a task, a mensagem de erro e o que você tentou no README, na seção "onde travou".
 
@@ -196,9 +204,9 @@ databricks bundle run <nome-do-job> --target dev --profile <perfil>
 
 1. `chore(estrutura): inicializar projeto, .gitignore seguro e utilitarios base`
 2. `feat(bronze): implementar extracao validada e ingestao Auto Loader parametrizada, com testes unitarios da extracao e da conferencia de dias`
-3. `feat(bronze): adotar snapshots mensais imutaveis com hash SHA-256 na Landing, com testes do hash e da imutabilidade`
-4. `feat(silver): criar contrato silver.clima_diario com Data Quality real e MERGE idempotente, com testes das regras de DQ e do schema`
-5. `feat(silver): adicionar coleta_em e hash_conteudo ao MERGE para capturar revisoes, com testes do MERGE por versao`
+3. `feat(bronze): adotar snapshots mensais imutaveis e versionados na Landing (nome com `extraido_em`, SHA-256 do arquivo, nunca sobrescreve), com testes do hash, da imutabilidade e da politica de reextracao`
+4. `feat(silver): criar contrato silver.clima_diario com Data Quality real, hash_conteudo e MERGE idempotente, com testes das regras de DQ, do schema e do MERGE por hash`
+5. `feat(silver): adicionar coleta_em ao MERGE para capturar revisoes de valor, com testes do MERGE por versao e da revisao que atualiza so a linha alterada`
 6. `feat(gold): construir tabelas analiticas SQL e reconciliacao ponta a ponta, com testes das duas tabelas e da soma contra a Silver`
 7. `fix(gold): ajustar sintaxe RTAS e comentarios de colunas na camada Gold, com teste da sintaxe e dos comentarios`
 8. `feat(gold): tornar reconciliacao bloqueante com LEFT JOIN e assert_true, com teste de falha na divergencia`
@@ -213,8 +221,8 @@ databricks bundle run <nome-do-job> --target dev --profile <perfil>
 
 **Decisões confirmadas:**
 
-- **Ordem:** a sequência de 16 itens acima é a definitiva.
-- **Dependências:** a ordem indicada está correta. O `hash_conteudo` (item 5) depende do contrato `silver.clima_diario` (item 4), a reconciliação bloqueante (item 8) depende das tabelas Gold (item 6), e o bundle (item 9) depende das camadas que ele orquestra.
+- **Ordem:** a sequência de 16 itens acima é a definitiva, com uma exceção: `hash_conteudo` foi antecipado do item 5 para o item 4, porque a política de reexecução (seção 4, regra 6) depende dele para não reescrever linhas sem mudança de valor.
+- **Dependências:** a ordem indicada está correta. O `hash_conteudo` faz parte do contrato `silver.clima_diario` (item 4), e a revisão por valor (item 5) depende dele, a reconciliação bloqueante (item 8) depende das tabelas Gold (item 6), e o bundle (item 9) depende das camadas que ele orquestra.
 - **Repositório:** as feats serão criadas em um novo repositório público. A lista é o plano de construção, não um histórico existente.
 - **Testes:** cada camada é testada no próprio commit (feats 2 a 9), com testes pytest criados junto do código. A feat 13 consolida a suíte e cria o workflow de CI, e a feat 14 cria o teste de segredos. Todos os testes devem passar antes da entrega.
 - **Segurança:** o teste de segurança (feat 14) deve ser criado e passar. Ele verifica que nenhuma credencial ou `warehouse_id` real está no código.
@@ -277,3 +285,5 @@ No formulário de entrega do repositório `ckoliveiraa/lakehouse-sismico` (issue
 - **Repositório público:** o que estiver nele fica visível à turma. Revise antes do push.
 - **Checkpoint:** um por cidade. Reaproveitar o mesmo checkpoint em outra cidade gera erro de `LOCATION_OVERLAP` ou reprocessamento.
 - **Fuso e datas:** a API devolve datas locais. Defina o fuso uma vez e use-o em todas as camadas.
+- **Reexecução:** sem a política B, cada execução reextrai tudo e reescreve linhas na Silver. Sem a política C, uma revisão da API se perde sem erro na Bronze. Ambas estão na seção 4, regra 6.
+- **Exclusões da API:** o MERGE não tem `WHEN NOT MATCHED BY SOURCE`, então um dia removido pela API permanece na Silver. Documente como limitação no README.
