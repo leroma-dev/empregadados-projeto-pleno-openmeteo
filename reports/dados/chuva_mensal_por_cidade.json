@@ -1,0 +1,590 @@
+[
+  {
+    "ano": 2025,
+    "cidade": "belo_horizonte",
+    "dias_com_chuva": 29,
+    "mes": 1,
+    "precipitacao_total_mm": 246.5
+  },
+  {
+    "ano": 2025,
+    "cidade": "belo_horizonte",
+    "dias_com_chuva": 13,
+    "mes": 2,
+    "precipitacao_total_mm": 20.7
+  },
+  {
+    "ano": 2025,
+    "cidade": "belo_horizonte",
+    "dias_com_chuva": 23,
+    "mes": 3,
+    "precipitacao_total_mm": 91.3
+  },
+  {
+    "ano": 2025,
+    "cidade": "belo_horizonte",
+    "dias_com_chuva": 24,
+    "mes": 4,
+    "precipitacao_total_mm": 79.6
+  },
+  {
+    "ano": 2025,
+    "cidade": "belo_horizonte",
+    "dias_com_chuva": 6,
+    "mes": 5,
+    "precipitacao_total_mm": 3.8
+  },
+  {
+    "ano": 2025,
+    "cidade": "belo_horizonte",
+    "dias_com_chuva": 7,
+    "mes": 6,
+    "precipitacao_total_mm": 4.0
+  },
+  {
+    "ano": 2025,
+    "cidade": "belo_horizonte",
+    "dias_com_chuva": 5,
+    "mes": 7,
+    "precipitacao_total_mm": 4.6
+  },
+  {
+    "ano": 2025,
+    "cidade": "belo_horizonte",
+    "dias_com_chuva": 3,
+    "mes": 8,
+    "precipitacao_total_mm": 18.1
+  },
+  {
+    "ano": 2025,
+    "cidade": "belo_horizonte",
+    "dias_com_chuva": 10,
+    "mes": 9,
+    "precipitacao_total_mm": 18.4
+  },
+  {
+    "ano": 2025,
+    "cidade": "belo_horizonte",
+    "dias_com_chuva": 19,
+    "mes": 10,
+    "precipitacao_total_mm": 100.19999999999999
+  },
+  {
+    "ano": 2025,
+    "cidade": "belo_horizonte",
+    "dias_com_chuva": 24,
+    "mes": 11,
+    "precipitacao_total_mm": 189.1
+  },
+  {
+    "ano": 2025,
+    "cidade": "belo_horizonte",
+    "dias_com_chuva": 30,
+    "mes": 12,
+    "precipitacao_total_mm": 322.9000000000001
+  },
+  {
+    "ano": 2025,
+    "cidade": "campinas_sp",
+    "dias_com_chuva": 30,
+    "mes": 1,
+    "precipitacao_total_mm": 246.4
+  },
+  {
+    "ano": 2025,
+    "cidade": "campinas_sp",
+    "dias_com_chuva": 22,
+    "mes": 2,
+    "precipitacao_total_mm": 96.89999999999999
+  },
+  {
+    "ano": 2025,
+    "cidade": "campinas_sp",
+    "dias_com_chuva": 22,
+    "mes": 3,
+    "precipitacao_total_mm": 99.0
+  },
+  {
+    "ano": 2025,
+    "cidade": "campinas_sp",
+    "dias_com_chuva": 21,
+    "mes": 4,
+    "precipitacao_total_mm": 96.80000000000001
+  },
+  {
+    "ano": 2025,
+    "cidade": "campinas_sp",
+    "dias_com_chuva": 5,
+    "mes": 5,
+    "precipitacao_total_mm": 14.899999999999999
+  },
+  {
+    "ano": 2025,
+    "cidade": "campinas_sp",
+    "dias_com_chuva": 12,
+    "mes": 6,
+    "precipitacao_total_mm": 45.5
+  },
+  {
+    "ano": 2025,
+    "cidade": "campinas_sp",
+    "dias_com_chuva": 4,
+    "mes": 7,
+    "precipitacao_total_mm": 7.6
+  },
+  {
+    "ano": 2025,
+    "cidade": "campinas_sp",
+    "dias_com_chuva": 5,
+    "mes": 8,
+    "precipitacao_total_mm": 6.3999999999999995
+  },
+  {
+    "ano": 2025,
+    "cidade": "campinas_sp",
+    "dias_com_chuva": 6,
+    "mes": 9,
+    "precipitacao_total_mm": 54.7
+  },
+  {
+    "ano": 2025,
+    "cidade": "campinas_sp",
+    "dias_com_chuva": 16,
+    "mes": 10,
+    "precipitacao_total_mm": 116.89999999999999
+  },
+  {
+    "ano": 2025,
+    "cidade": "campinas_sp",
+    "dias_com_chuva": 15,
+    "mes": 11,
+    "precipitacao_total_mm": 112.8
+  },
+  {
+    "ano": 2025,
+    "cidade": "campinas_sp",
+    "dias_com_chuva": 23,
+    "mes": 12,
+    "precipitacao_total_mm": 150.99999999999997
+  },
+  {
+    "ano": 2025,
+    "cidade": "curitiba",
+    "dias_com_chuva": 29,
+    "mes": 1,
+    "precipitacao_total_mm": 227.9
+  },
+  {
+    "ano": 2025,
+    "cidade": "curitiba",
+    "dias_com_chuva": 27,
+    "mes": 2,
+    "precipitacao_total_mm": 159.1
+  },
+  {
+    "ano": 2025,
+    "cidade": "curitiba",
+    "dias_com_chuva": 24,
+    "mes": 3,
+    "precipitacao_total_mm": 111.2
+  },
+  {
+    "ano": 2025,
+    "cidade": "curitiba",
+    "dias_com_chuva": 27,
+    "mes": 4,
+    "precipitacao_total_mm": 92.3
+  },
+  {
+    "ano": 2025,
+    "cidade": "curitiba",
+    "dias_com_chuva": 14,
+    "mes": 5,
+    "precipitacao_total_mm": 47.4
+  },
+  {
+    "ano": 2025,
+    "cidade": "curitiba",
+    "dias_com_chuva": 21,
+    "mes": 6,
+    "precipitacao_total_mm": 129.0
+  },
+  {
+    "ano": 2025,
+    "cidade": "curitiba",
+    "dias_com_chuva": 10,
+    "mes": 7,
+    "precipitacao_total_mm": 31.000000000000004
+  },
+  {
+    "ano": 2025,
+    "cidade": "curitiba",
+    "dias_com_chuva": 12,
+    "mes": 8,
+    "precipitacao_total_mm": 42.7
+  },
+  {
+    "ano": 2025,
+    "cidade": "curitiba",
+    "dias_com_chuva": 19,
+    "mes": 9,
+    "precipitacao_total_mm": 86.6
+  },
+  {
+    "ano": 2025,
+    "cidade": "curitiba",
+    "dias_com_chuva": 25,
+    "mes": 10,
+    "precipitacao_total_mm": 190.80000000000004
+  },
+  {
+    "ano": 2025,
+    "cidade": "curitiba",
+    "dias_com_chuva": 22,
+    "mes": 11,
+    "precipitacao_total_mm": 137.50000000000003
+  },
+  {
+    "ano": 2025,
+    "cidade": "curitiba",
+    "dias_com_chuva": 26,
+    "mes": 12,
+    "precipitacao_total_mm": 166.10000000000002
+  },
+  {
+    "ano": 2025,
+    "cidade": "fortaleza",
+    "dias_com_chuva": 31,
+    "mes": 1,
+    "precipitacao_total_mm": 150.10000000000005
+  },
+  {
+    "ano": 2025,
+    "cidade": "fortaleza",
+    "dias_com_chuva": 26,
+    "mes": 2,
+    "precipitacao_total_mm": 224.79999999999998
+  },
+  {
+    "ano": 2025,
+    "cidade": "fortaleza",
+    "dias_com_chuva": 31,
+    "mes": 3,
+    "precipitacao_total_mm": 264.20000000000005
+  },
+  {
+    "ano": 2025,
+    "cidade": "fortaleza",
+    "dias_com_chuva": 30,
+    "mes": 4,
+    "precipitacao_total_mm": 204.99999999999997
+  },
+  {
+    "ano": 2025,
+    "cidade": "fortaleza",
+    "dias_com_chuva": 31,
+    "mes": 5,
+    "precipitacao_total_mm": 130.5
+  },
+  {
+    "ano": 2025,
+    "cidade": "fortaleza",
+    "dias_com_chuva": 30,
+    "mes": 6,
+    "precipitacao_total_mm": 146.89999999999998
+  },
+  {
+    "ano": 2025,
+    "cidade": "fortaleza",
+    "dias_com_chuva": 27,
+    "mes": 7,
+    "precipitacao_total_mm": 71.49999999999999
+  },
+  {
+    "ano": 2025,
+    "cidade": "fortaleza",
+    "dias_com_chuva": 24,
+    "mes": 8,
+    "precipitacao_total_mm": 25.60000000000001
+  },
+  {
+    "ano": 2025,
+    "cidade": "fortaleza",
+    "dias_com_chuva": 15,
+    "mes": 9,
+    "precipitacao_total_mm": 6.899999999999999
+  },
+  {
+    "ano": 2025,
+    "cidade": "fortaleza",
+    "dias_com_chuva": 15,
+    "mes": 10,
+    "precipitacao_total_mm": 6.3999999999999995
+  },
+  {
+    "ano": 2025,
+    "cidade": "fortaleza",
+    "dias_com_chuva": 20,
+    "mes": 11,
+    "precipitacao_total_mm": 13.500000000000002
+  },
+  {
+    "ano": 2025,
+    "cidade": "fortaleza",
+    "dias_com_chuva": 30,
+    "mes": 12,
+    "precipitacao_total_mm": 29.000000000000004
+  },
+  {
+    "ano": 2025,
+    "cidade": "manaus_am",
+    "dias_com_chuva": 29,
+    "mes": 1,
+    "precipitacao_total_mm": 146.0
+  },
+  {
+    "ano": 2025,
+    "cidade": "manaus_am",
+    "dias_com_chuva": 26,
+    "mes": 2,
+    "precipitacao_total_mm": 296.9
+  },
+  {
+    "ano": 2025,
+    "cidade": "manaus_am",
+    "dias_com_chuva": 30,
+    "mes": 3,
+    "precipitacao_total_mm": 203.79999999999998
+  },
+  {
+    "ano": 2025,
+    "cidade": "manaus_am",
+    "dias_com_chuva": 30,
+    "mes": 4,
+    "precipitacao_total_mm": 206.79999999999995
+  },
+  {
+    "ano": 2025,
+    "cidade": "manaus_am",
+    "dias_com_chuva": 28,
+    "mes": 5,
+    "precipitacao_total_mm": 165.1
+  },
+  {
+    "ano": 2025,
+    "cidade": "manaus_am",
+    "dias_com_chuva": 30,
+    "mes": 6,
+    "precipitacao_total_mm": 186.10000000000002
+  },
+  {
+    "ano": 2025,
+    "cidade": "manaus_am",
+    "dias_com_chuva": 23,
+    "mes": 7,
+    "precipitacao_total_mm": 45.599999999999994
+  },
+  {
+    "ano": 2025,
+    "cidade": "manaus_am",
+    "dias_com_chuva": 24,
+    "mes": 8,
+    "precipitacao_total_mm": 82.20000000000002
+  },
+  {
+    "ano": 2025,
+    "cidade": "manaus_am",
+    "dias_com_chuva": 27,
+    "mes": 9,
+    "precipitacao_total_mm": 124.1
+  },
+  {
+    "ano": 2025,
+    "cidade": "manaus_am",
+    "dias_com_chuva": 29,
+    "mes": 10,
+    "precipitacao_total_mm": 194.9
+  },
+  {
+    "ano": 2025,
+    "cidade": "manaus_am",
+    "dias_com_chuva": 29,
+    "mes": 11,
+    "precipitacao_total_mm": 310.5000000000001
+  },
+  {
+    "ano": 2025,
+    "cidade": "manaus_am",
+    "dias_com_chuva": 30,
+    "mes": 12,
+    "precipitacao_total_mm": 355.9
+  },
+  {
+    "ano": 2025,
+    "cidade": "rio_de_janeiro",
+    "dias_com_chuva": 25,
+    "mes": 1,
+    "precipitacao_total_mm": 66.2
+  },
+  {
+    "ano": 2025,
+    "cidade": "rio_de_janeiro",
+    "dias_com_chuva": 6,
+    "mes": 2,
+    "precipitacao_total_mm": 4.699999999999998
+  },
+  {
+    "ano": 2025,
+    "cidade": "rio_de_janeiro",
+    "dias_com_chuva": 23,
+    "mes": 3,
+    "precipitacao_total_mm": 55.7
+  },
+  {
+    "ano": 2025,
+    "cidade": "rio_de_janeiro",
+    "dias_com_chuva": 26,
+    "mes": 4,
+    "precipitacao_total_mm": 122.39999999999998
+  },
+  {
+    "ano": 2025,
+    "cidade": "rio_de_janeiro",
+    "dias_com_chuva": 11,
+    "mes": 5,
+    "precipitacao_total_mm": 18.8
+  },
+  {
+    "ano": 2025,
+    "cidade": "rio_de_janeiro",
+    "dias_com_chuva": 15,
+    "mes": 6,
+    "precipitacao_total_mm": 18.000000000000004
+  },
+  {
+    "ano": 2025,
+    "cidade": "rio_de_janeiro",
+    "dias_com_chuva": 16,
+    "mes": 7,
+    "precipitacao_total_mm": 48.100000000000016
+  },
+  {
+    "ano": 2025,
+    "cidade": "rio_de_janeiro",
+    "dias_com_chuva": 17,
+    "mes": 8,
+    "precipitacao_total_mm": 22.7
+  },
+  {
+    "ano": 2025,
+    "cidade": "rio_de_janeiro",
+    "dias_com_chuva": 15,
+    "mes": 9,
+    "precipitacao_total_mm": 33.400000000000006
+  },
+  {
+    "ano": 2025,
+    "cidade": "rio_de_janeiro",
+    "dias_com_chuva": 20,
+    "mes": 10,
+    "precipitacao_total_mm": 83.10000000000001
+  },
+  {
+    "ano": 2025,
+    "cidade": "rio_de_janeiro",
+    "dias_com_chuva": 22,
+    "mes": 11,
+    "precipitacao_total_mm": 75.39999999999999
+  },
+  {
+    "ano": 2025,
+    "cidade": "rio_de_janeiro",
+    "dias_com_chuva": 17,
+    "mes": 12,
+    "precipitacao_total_mm": 75.8
+  },
+  {
+    "ano": 2025,
+    "cidade": "sao_paulo",
+    "dias_com_chuva": 28,
+    "mes": 1,
+    "precipitacao_total_mm": 307.9
+  },
+  {
+    "ano": 2025,
+    "cidade": "sao_paulo",
+    "dias_com_chuva": 26,
+    "mes": 2,
+    "precipitacao_total_mm": 123.9
+  },
+  {
+    "ano": 2025,
+    "cidade": "sao_paulo",
+    "dias_com_chuva": 24,
+    "mes": 3,
+    "precipitacao_total_mm": 115.5
+  },
+  {
+    "ano": 2025,
+    "cidade": "sao_paulo",
+    "dias_com_chuva": 27,
+    "mes": 4,
+    "precipitacao_total_mm": 139.2
+  },
+  {
+    "ano": 2025,
+    "cidade": "sao_paulo",
+    "dias_com_chuva": 9,
+    "mes": 5,
+    "precipitacao_total_mm": 24.500000000000004
+  },
+  {
+    "ano": 2025,
+    "cidade": "sao_paulo",
+    "dias_com_chuva": 16,
+    "mes": 6,
+    "precipitacao_total_mm": 49.00000000000001
+  },
+  {
+    "ano": 2025,
+    "cidade": "sao_paulo",
+    "dias_com_chuva": 9,
+    "mes": 7,
+    "precipitacao_total_mm": 10.499999999999998
+  },
+  {
+    "ano": 2025,
+    "cidade": "sao_paulo",
+    "dias_com_chuva": 13,
+    "mes": 8,
+    "precipitacao_total_mm": 29.4
+  },
+  {
+    "ano": 2025,
+    "cidade": "sao_paulo",
+    "dias_com_chuva": 12,
+    "mes": 9,
+    "precipitacao_total_mm": 18.3
+  },
+  {
+    "ano": 2025,
+    "cidade": "sao_paulo",
+    "dias_com_chuva": 21,
+    "mes": 10,
+    "precipitacao_total_mm": 150.79999999999998
+  },
+  {
+    "ano": 2025,
+    "cidade": "sao_paulo",
+    "dias_com_chuva": 22,
+    "mes": 11,
+    "precipitacao_total_mm": 154.2
+  },
+  {
+    "ano": 2025,
+    "cidade": "sao_paulo",
+    "dias_com_chuva": 29,
+    "mes": 12,
+    "precipitacao_total_mm": 162.1
+  }
+]

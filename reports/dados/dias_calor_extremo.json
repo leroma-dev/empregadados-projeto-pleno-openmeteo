@@ -1,0 +1,37 @@
+[
+  {
+    "ano": 2025,
+    "cidade": "belo_horizonte",
+    "dias_acima_35c": 0
+  },
+  {
+    "ano": 2025,
+    "cidade": "campinas_sp",
+    "dias_acima_35c": 5
+  },
+  {
+    "ano": 2025,
+    "cidade": "curitiba",
+    "dias_acima_35c": 0
+  },
+  {
+    "ano": 2025,
+    "cidade": "fortaleza",
+    "dias_acima_35c": 0
+  },
+  {
+    "ano": 2025,
+    "cidade": "manaus_am",
+    "dias_acima_35c": 2
+  },
+  {
+    "ano": 2025,
+    "cidade": "rio_de_janeiro",
+    "dias_acima_35c": 14
+  },
+  {
+    "ano": 2025,
+    "cidade": "sao_paulo",
+    "dias_acima_35c": 1
+  }
+]
