@@ -144,9 +144,21 @@ Se alguma conferência falhar, `assert_true` interrompe o Job. A conferência é
 
 Pré-requisitos: workspace do Databricks Free Edition com Unity Catalog, catálogo `clima_openmeteo` com schemas `bronze`, `silver` e `gold` e volumes `landing` e `checkpoints`, e a CLI autenticada em um perfil nomeado.
 
+Valida o `databricks.yml` sem alterar nada no workspace. Resultado esperado: a CLI reporta o bundle como válido, sem erros.
+
 ```bash
 databricks bundle validate --target dev --profile <perfil>
+```
+
+Envia o bundle ao workspace (target `dev`), com os notebooks e a definição do Job. Resultado esperado: o deploy termina sem erros, e o Job `clima_openmeteo` aparece em Workflows.
+
+```bash
 databricks bundle deploy --target dev --profile <perfil>
+```
+
+Executa o Job. Resultado esperado: as quatro tasks (`extract`, `bronze`, `silver`, `gold`) terminam verdes, com o status de sucesso do run e um link para acompanhar a execução.
+
+```bash
 databricks bundle run clima_openmeteo --target dev --profile <perfil>
 ```
 
