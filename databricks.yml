@@ -1,6 +1,7 @@
 # Databricks Asset Bundle do lakehouse de clima (Open-Meteo).
 #
-# Job com quatro tasks em sequencia: extract -> bronze -> silver -> gold.
+# Job com cinco tasks em sequencia: setup -> extract -> bronze -> silver -> gold.
+# setup cria o catalogo, schemas, volumes e pastas se ainda nao existirem.
 # bronze e silver rodam uma iteracao por cidade (for_each_task), cada uma com
 # checkpoint proprio. A silver roda em serie (concurrency 1) porque os MERGEs
 # gravam na mesma tabela.
@@ -58,7 +59,14 @@ resources:
           spec:
             environment_version: "4"
       tasks:
+        - task_key: setup
+          environment_key: default
+          notebook_task:
+            notebook_path: ./notebooks/00_setup.py
+
         - task_key: extract
+          depends_on:
+            - task_key: setup
           environment_key: default
           notebook_task:
             notebook_path: ./notebooks/01_extract.py

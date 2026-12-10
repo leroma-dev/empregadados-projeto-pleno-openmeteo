@@ -144,7 +144,9 @@ Se alguma conferência falhar, `assert_true` interrompe o Job. A conferência é
 
 ## Como executar
 
-Pré-requisitos: workspace do Databricks Free Edition com Unity Catalog, catálogo `clima_openmeteo` com schemas `bronze`, `silver` e `gold` e volumes `landing` e `checkpoints`, e a CLI autenticada em um perfil nomeado.
+Pré-requisitos: workspace do Databricks Free Edition com Unity Catalog, permissão para criar catálogo, schemas e volumes, e a CLI autenticada em um perfil nomeado.
+
+Não é preciso criar o catálogo `clima_openmeteo`, os schemas `bronze`, `silver` e `gold`, nem os volumes `landing` e `checkpoints`. A primeira task do Job, `setup`, cria o que estiver faltando e não altera o que já existe. As pastas de landing e checkpoints também são criadas por ela.
 
 Valida o `databricks.yml` sem alterar nada no workspace. Resultado esperado: a CLI reporta o bundle como válido, sem erros.
 

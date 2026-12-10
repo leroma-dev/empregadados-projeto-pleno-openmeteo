@@ -36,12 +36,13 @@ def _tarefa_interna(tarefa):
     return tarefa["for_each_task"]["task"] if "for_each_task" in tarefa else tarefa
 
 
-def test_job_tem_exatamente_as_quatro_tasks(tarefas):
-    assert set(tarefas) == {"extract", "bronze", "silver", "gold"}
+def test_job_tem_exatamente_as_cinco_tasks(tarefas):
+    assert set(tarefas) == {"setup", "extract", "bronze", "silver", "gold"}
 
 
 def test_depends_on_segue_a_arquitetura(tarefas):
-    assert "depends_on" not in tarefas["extract"]
+    assert "depends_on" not in tarefas["setup"]
+    assert [d["task_key"] for d in tarefas["extract"]["depends_on"]] == ["setup"]
     assert [d["task_key"] for d in tarefas["bronze"]["depends_on"]] == ["extract"]
     assert [d["task_key"] for d in tarefas["silver"]["depends_on"]] == ["bronze"]
     assert [d["task_key"] for d in tarefas["gold"]["depends_on"]] == ["silver"]
@@ -117,3 +118,13 @@ def test_bundle_nao_contem_perfil_host_ou_segredo(bundle):
     texto = (RAIZ / "databricks.yml").read_text(encoding="utf-8")
     assert not re.search(r"^\s*(profile|host|token|secret)\s*:", texto, re.MULTILINE)
     assert "dapi" not in texto
+
+
+def test_setup_e_a_primeira_task_e_roda_o_notebook_de_criacao(tarefas):
+    assert tarefas["setup"]["notebook_task"]["notebook_path"] == "./notebooks/00_setup.py"
+    assert (RAIZ / "notebooks" / "00_setup.py").is_file()
+
+
+def test_setup_usa_o_serverless_sem_parametros(tarefas):
+    assert tarefas["setup"]["environment_key"] == "default"
+    assert "base_parameters" not in tarefas["setup"]["notebook_task"]
