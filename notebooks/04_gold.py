@@ -2,6 +2,7 @@
 # MAGIC %md
 # MAGIC # 04_gold
 # MAGIC Recria as duas tabelas Gold a partir da Silver e confere as somas e contagens contra a Silver.
+# MAGIC A conferencia e bloqueante: qualquer divergencia falha o Job (assert_true).
 
 # COMMAND ----------
 
@@ -24,10 +25,14 @@ print(f"Gold recriada: {config.TABELA_GOLD_CHUVA} e {config.TABELA_GOLD_CALOR}")
 rec_chuva = gold.reconciliar_precipitacao(spark)
 rec_calor = gold.reconciliar_dias_calor(spark)
 
-divergentes_chuva = rec_chuva.where("NOT ok").count()
-divergentes_calor = rec_calor.where("NOT ok").count()
-
-print(f"Conferencia de precipitacao (Silver x Gold): {divergentes_chuva} cidades divergentes")
+print("Conferencia de precipitacao (Silver x Gold):")
 display(rec_chuva)
-print(f"Conferencia de dias acima de 35 C (Silver x Gold): {divergentes_calor} linhas divergentes")
+print("Conferencia de dias acima de 35 C (Silver x Gold):")
 display(rec_calor)
+
+# COMMAND ----------
+
+# Bloqueante: se alguma linha diverge, o assert_true falha esta task e o Job.
+gold.garantir_conferencia(spark, "chuva_mensal_por_cidade", rec_chuva)
+gold.garantir_conferencia(spark, "dias_calor_extremo", rec_calor)
+print("Conferencia Gold x Silver: OK")

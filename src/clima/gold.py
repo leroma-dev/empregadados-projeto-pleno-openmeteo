@@ -47,13 +47,25 @@ def criar_gold(
 
 def _comparar(esperado: DataFrame, obtido: DataFrame, chaves: list[str]) -> DataFrame:
     """Une os dois lados pelas chaves (full outer). Chave ausente em um lado conta como zero."""
-    juntado = esperado.join(obtido, chaves, "full_outer")
+    # LEFT JOIN a partir da Silver: toda chave da Silver precisa existir na Gold.
+    juntado = esperado.join(obtido, chaves, "left")
     return (
         juntado.withColumn("esperado", F.coalesce(F.col("esperado"), F.lit(0)))
         .withColumn("obtido", F.coalesce(F.col("obtido"), F.lit(0)))
         .withColumn("diferenca", F.abs(F.col("esperado") - F.col("obtido")))
         .withColumn("ok", F.col("diferenca") <= F.lit(TOLERANCIA))
     )
+
+
+def garantir_conferencia(spark: SparkSession, nome: str, rec: DataFrame) -> None:
+    """Falha (assert_true) se alguma linha da conferencia diverge. Bloqueia o Job."""
+    divergentes = rec.where(~F.col("ok")).count()
+    spark.range(1).select(
+        F.assert_true(
+            F.lit(divergentes == 0),
+            F.lit(f"{nome}: {divergentes} divergencias entre Silver e Gold"),
+        )
+    ).collect()
 
 
 def reconciliar_precipitacao(
@@ -77,12 +89,10 @@ def reconciliar_dias_calor(
     tabela_gold: str = config.TABELA_GOLD_CALOR,
 ) -> DataFrame:
     """Contagem de dias acima de 35 C por cidade e ano: Silver contra a Gold dias_calor_extremo."""
-    esperado = (
-        spark.table(tabela_silver)
-        .where(F.col("temp_max_c") > 35)
-        .groupBy("cidade", F.year("data").alias("ano"))
-        .agg(F.count("*").alias("esperado"))
-    )
+    # Base com todas as cidades e anos da Silver, inclusive os que tem zero dias quentes.
+    esperado = spark.table(tabela_silver).groupBy(
+        "cidade", F.year("data").alias("ano")
+    ).agg(F.count_if(F.col("temp_max_c") > 35).alias("esperado"))
     obtido = spark.table(tabela_gold).groupBy("cidade", "ano").agg(
         F.sum("dias_acima_35c").alias("obtido")
     )

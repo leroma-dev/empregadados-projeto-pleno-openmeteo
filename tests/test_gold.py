@@ -120,3 +120,35 @@ def test_sql_das_tabelas_usa_create_or_replace_com_comment():
         assert "CREATE OR REPLACE TABLE" in sql
         assert "COMMENT '" in sql
         assert "{silver}" in sql and "{destino}" in sql
+
+
+# --- conferencia bloqueante (commit 8) ---------------------------------------
+
+
+def test_garantir_conferencia_passa_quando_tudo_bate(spark, gold_criado):
+    rec = gold.reconciliar_precipitacao(spark, FONTE, CHUVA)
+    gold.garantir_conferencia(spark, "chuva", rec)  # nao deve levantar
+
+
+def test_garantir_conferencia_falha_na_divergencia_de_soma(spark, gold_criado):
+    spark.sql(f"DELETE FROM {CHUVA} WHERE cidade = 'a' AND mes = 2")
+    rec = gold.reconciliar_precipitacao(spark, FONTE, CHUVA)
+
+    with pytest.raises(Exception, match="chuva: 1 divergencias"):
+        gold.garantir_conferencia(spark, "chuva", rec)
+
+
+def test_left_join_falha_quando_cidade_inteira_some_da_gold(spark, gold_criado):
+    spark.sql(f"DELETE FROM {CHUVA} WHERE cidade = 'b'")
+    rec = gold.reconciliar_precipitacao(spark, FONTE, CHUVA)
+
+    with pytest.raises(Exception, match="divergencias"):
+        gold.garantir_conferencia(spark, "chuva", rec)
+
+
+def test_dias_calor_falha_quando_gold_diz_mais_dias_do_que_a_silver(spark, gold_criado):
+    spark.sql(f"UPDATE {CALOR} SET dias_acima_35c = 5 WHERE cidade = 'a'")
+    rec = gold.reconciliar_dias_calor(spark, FONTE, CALOR)
+
+    with pytest.raises(Exception, match="divergencias"):
+        gold.garantir_conferencia(spark, "calor", rec)
