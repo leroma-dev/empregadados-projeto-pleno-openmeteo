@@ -17,6 +17,7 @@ sys.path.insert(0, "/Workspace" + os.path.dirname(os.path.dirname(_nb)) + "/src"
 
 from clima import config  # noqa: E402
 from clima import extract as ex  # noqa: E402
+from clima.hashing import hash_arquivo  # noqa: E402
 
 # COMMAND ----------
 
@@ -55,9 +56,20 @@ for cidade in config.CIDADES:
         resposta = ex.buscar_com_retentativa(ex.buscar_http, url)
         recebidos = ex.conferir_resposta(resposta, ano, mes)  # falha a task se nao bater
 
+        # Politica C: so grava snapshot se o conteudo mudou em relacao ao ultimo gravado.
+        if reextrair:
+            ultimo = ex.ultimo_snapshot(ex.snapshots_do_mes(pasta, ano, mes))
+            if not ex.reextracao_gera_snapshot(resposta, ultimo):
+                print(f"{cidade} {ano}-{mes:02d}: reextraido sem mudanca de valores, snapshot nao gravado")
+                time.sleep(ex.PAUSA_ENTRE_PEDIDOS_S)
+                continue
+
         agora = datetime.now(timezone.utc)
         destino = f"{pasta}/{ex.nome_arquivo(ano, mes, agora)}" if reextrair else caminho_base
         ex.gravar_envelope(destino, ex.montar_envelope(cidade, ano, mes, resposta, agora))
-        print(f"{cidade} {ano}-{mes:02d}: dias esperados={esperados} recebidos={recebidos} arquivo={os.path.basename(destino)}")
+        print(
+            f"{cidade} {ano}-{mes:02d}: dias esperados={esperados} recebidos={recebidos} "
+            f"arquivo={os.path.basename(destino)} sha256={hash_arquivo(destino)[:12]}"
+        )
 
         time.sleep(ex.PAUSA_ENTRE_PEDIDOS_S)

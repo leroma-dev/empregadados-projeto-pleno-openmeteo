@@ -23,6 +23,7 @@ from urllib.parse import urlencode
 import requests
 
 from clima import config
+from clima.hashing import hash_canonico
 
 ENDPOINT = "https://archive-api.open-meteo.com/v1/archive"
 VARIAVEIS_DIARIAS = ("temperature_2m_max", "temperature_2m_min", "precipitation_sum")
@@ -156,7 +157,7 @@ def montar_envelope(
     resposta: dict[str, Any],
     extraido_em: datetime,
 ) -> dict[str, Any]:
-    """Envelope gravado na landing: resposta crua mais metadados da extracao."""
+    """Envelope gravado na landing: resposta crua mais metadados e hash do conteudo."""
     return {
         "cidade": cidade,
         "ano_mes": f"{ano:04d}-{mes:02d}",
@@ -164,21 +165,63 @@ def montar_envelope(
         "extraido_em": extraido_em.strftime("%Y-%m-%dT%H:%M:%SZ"),
         "dias_esperados": dias_no_mes(ano, mes),
         "dias_recebidos": len(resposta["daily"]["time"]),
+        "sha256_resposta": hash_canonico(resposta),
         "resposta": resposta,
     }
 
 
+def arquivo_integro(envelope: dict[str, Any]) -> bool:
+    """True se o hash guardado bate com o conteudo atual da resposta."""
+    return envelope.get("sha256_resposta") == hash_canonico(envelope["resposta"])
+
+
+def ler_envelope(caminho: str) -> dict[str, Any]:
+    with open(caminho, encoding="utf-8") as arquivo:
+        return json.load(arquivo)
+
+
 def arquivo_valido(caminho: str, ano: int, mes: int) -> bool:
-    """True se o arquivo existe, e lido e passa na conferencia de dias."""
+    """True se o arquivo existe, passa na conferencia de dias e o hash confere."""
     if not os.path.exists(caminho):
         return False
     try:
-        with open(caminho, encoding="utf-8") as arquivo:
-            envelope = json.load(arquivo)
+        envelope = ler_envelope(caminho)
         conferir_resposta(envelope["resposta"], ano, mes)
+        return arquivo_integro(envelope)
     except (OSError, ValueError, KeyError, TypeError, ConferenciaError):
         return False
-    return True
+
+
+def snapshots_do_mes(pasta: str, ano: int, mes: int) -> list[str]:
+    """Caminhos de todos os snapshots de um mes: `<ano>-<mes>.json` e `<ano>-<mes>__*.json`."""
+    if not os.path.isdir(pasta):
+        return []
+    base = f"{ano:04d}-{mes:02d}"
+    nomes = [
+        nome
+        for nome in os.listdir(pasta)
+        if nome.endswith(".json") and (nome == f"{base}.json" or nome.startswith(f"{base}__"))
+    ]
+    return sorted(os.path.join(pasta, nome) for nome in nomes)
+
+
+def ultimo_snapshot(caminhos: list[str]) -> dict[str, Any] | None:
+    """Envelope com o maior `extraido_em` entre os caminhos. None se a lista estiver vazia."""
+    envelopes = [ler_envelope(caminho) for caminho in caminhos]
+    if not envelopes:
+        return None
+    return max(envelopes, key=lambda envelope: envelope["extraido_em"])
+
+
+def reextracao_gera_snapshot(resposta: dict[str, Any], ultimo: dict[str, Any] | None) -> bool:
+    """Politica C: so grava snapshot novo se o conteudo mudou em relacao ao ultimo.
+
+    Compara apenas com o ultimo snapshot. Se um valor antigo voltar, ele e gravado,
+    porque o historico mais recente ja e outro.
+    """
+    if ultimo is None:
+        return True
+    return ultimo["sha256_resposta"] != hash_canonico(resposta)
 
 
 def gravar_envelope(caminho: str, envelope: dict[str, Any]) -> None:
