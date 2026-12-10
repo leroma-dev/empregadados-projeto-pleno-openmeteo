@@ -34,6 +34,29 @@ clima_openmeteo.gold.chuva_mensal_por_cidade
 clima_openmeteo.gold.dias_calor_extremo
 ```
 
+### Etapas do pipeline
+
+```mermaid
+flowchart LR
+    API[("Open-Meteo<br/>archive API")] --> EX
+
+    subgraph Job["Job clima_openmeteo (serverless)"]
+        direction LR
+        EX["extract<br/>01_extract<br/>1 JSON por cidade e mês"] --> LAND[("Landing<br/>/Volumes/.../landing")]
+        LAND --> BR["bronze<br/>02_bronze<br/>Auto Loader, 1 task por cidade"]
+        BR --> RAW[("bronze.clima_raw")]
+        RAW --> SI["silver<br/>03_silver<br/>explode, escopo, DQ, MERGE"]
+        SI --> SIL[("silver.clima_diario")]
+        SI -.->|"regra 3: min maior que max"| QU[("silver.clima_quarentena")]
+        SIL --> GO["gold<br/>04_gold<br/>SQL e conferência bloqueante"]
+        GO --> G1[("gold.chuva_mensal_por_cidade")]
+        GO --> G2[("gold.dias_calor_extremo")]
+    end
+
+    G1 --> PO["Portal HTML<br/>GitHub Pages"]
+    G2 --> PO
+```
+
 O Job `clima_openmeteo` tem quatro tasks em sequência, ligadas por `depends_on`: `extract` → `bronze` → `silver` → `gold`. As tasks `bronze` e `silver` rodam uma vez por cidade (`for_each`), cada uma com o próprio checkpoint.
 
 ## Fonte de dados e parâmetros
