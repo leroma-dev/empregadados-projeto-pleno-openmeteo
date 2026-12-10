@@ -64,8 +64,9 @@ def test_warehouse_id_e_sintetico_onde_aparece():
 
 
 def test_historico_do_git_nao_tem_credenciais():
+    # Exclui este arquivo: ele contem exemplos sinteticos dos padroes de proposito.
     historico = subprocess.run(
-        ["git", "log", "--all", "-p", "--no-color"],
+        ["git", "log", "--all", "-p", "--no-color", "--", ".", f":(exclude){ESTE_ARQUIVO.relative_to(RAIZ).as_posix()}"],
         cwd=RAIZ, capture_output=True, text=True, check=True,
     ).stdout
     achados = [
