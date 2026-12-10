@@ -33,6 +33,7 @@ def spark(tmp_path_factory):
     sessao.sparkContext.setLogLevel("ERROR")
     sessao.sql("CREATE DATABASE IF NOT EXISTS bronze_t")
     sessao.sql("CREATE DATABASE IF NOT EXISTS silver_t")
+    sessao.sql("CREATE DATABASE IF NOT EXISTS gold_t")
     yield sessao
     sessao.stop()
 
