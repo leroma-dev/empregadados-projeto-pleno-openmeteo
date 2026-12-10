@@ -40,6 +40,8 @@ landing = (
     spark.readStream.format("cloudFiles")
     .option("cloudFiles.format", "json")
     .option("cloudFiles.schemaLocation", f"{checkpoint}/_schema")
+    # Sem isso o Auto Loader le tudo como STRING, inclusive o objeto `resposta`.
+    .option("cloudFiles.inferColumnTypes", "true")
     .option("multiLine", "true")
     .load(origem)
     .where((F.col("ano_mes") >= mes_inicio) & (F.col("ano_mes") <= mes_fim))
