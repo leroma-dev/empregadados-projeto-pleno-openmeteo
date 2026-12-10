@@ -8,6 +8,8 @@
 
 A resposta vem de duas tabelas Gold, uma para cada parte da pergunta, e de um portal HTML estático para consulta.
 
+**Resultado:** o portal com as respostas está publicado em https://leroma-dev.github.io/empregadados-projeto-pleno-openmeteo/
+
 ## Visão geral
 
 O projeto coleta o histórico diário de temperatura máxima, temperatura mínima e precipitação de sete cidades brasileiras, de 1º de janeiro a 31 de dezembro de 2025, pela API pública [Open-Meteo](https://open-meteo.com/) (archive API). Os dados passam por quatro etapas no Databricks, orquestradas por um Job de Databricks Asset Bundle em compute serverless.
