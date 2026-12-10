@@ -1,0 +1,23 @@
+# Credenciais e configuracao local (nunca versionar)
+.databrickscfg
+.databricks/
+.env
+.env.*
+*.token
+*.pem
+*.key
+
+# Python
+__pycache__/
+*.pyc
+.venv/
+venv/
+.pytest_cache/
+.ruff_cache/
+*.egg-info/
+build/
+dist/
+
+# Saidas locais
+.DS_Store
+reports/_out/
