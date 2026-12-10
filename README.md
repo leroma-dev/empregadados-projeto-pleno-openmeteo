@@ -16,6 +16,33 @@ O projeto coleta o histórico diário de temperatura máxima, temperatura mínim
 
 Cidades: São Paulo, Rio de Janeiro, Belo Horizonte, Curitiba e Fortaleza (obrigatórias), mais Campinas e Manaus (opcionais). Fuso único do projeto: `America/Sao_Paulo`.
 
+
+## Como executar
+
+Pré-requisitos: workspace do Databricks Free Edition com Unity Catalog, permissão para criar catálogo, schemas e volumes, e a CLI autenticada em um perfil nomeado.
+
+Não é preciso criar o catálogo `clima_openmeteo`, os schemas `bronze`, `silver` e `gold`, nem os volumes `landing` e `checkpoints`. A primeira task do Job, `setup`, cria o que estiver faltando e não altera o que já existe. As pastas de landing e checkpoints também são criadas por ela.
+
+Valida o `databricks.yml` sem alterar nada no workspace. Resultado esperado: a CLI reporta o bundle como válido, sem erros.
+
+```bash
+databricks bundle validate --target dev --profile <perfil>
+```
+
+Envia o bundle ao workspace (target `dev`), com os notebooks e a definição do Job. Resultado esperado: o deploy termina sem erros, e o Job `clima_openmeteo` aparece em Workflows.
+
+```bash
+databricks bundle deploy --target dev --profile <perfil>
+```
+
+Executa o Job. Resultado esperado: as quatro tasks (`extract`, `bronze`, `silver`, `gold`) terminam verdes, com o status de sucesso do run e um link para acompanhar a execução.
+
+```bash
+databricks bundle run clima_openmeteo --target dev --profile <perfil>
+```
+
+Para revisões, rode o Job com `reextrair = true`. Para outra cidade ou outro período, use *Run now with different parameters*.
+
 ## Arquitetura
 
 ```
@@ -142,32 +169,6 @@ Se alguma conferência falhar, `assert_true` interrompe o Job. A conferência é
 - **CI:** `.github/workflows/ci.yml` instala Java 21 (exigido pelo PySpark 4), instala as dependências de desenvolvimento e roda `pytest -v` em pushes para `develop` e `main` e em PRs para `main`.
 - **Segurança:** `tests/test_secrets.py` procura padrões de credenciais no working tree e no histórico do git, verifica que `warehouse_id` só aparece como valor sintético e confirma que o `.gitignore` protege os arquivos de credenciais.
 
-## Como executar
-
-Pré-requisitos: workspace do Databricks Free Edition com Unity Catalog, permissão para criar catálogo, schemas e volumes, e a CLI autenticada em um perfil nomeado.
-
-Não é preciso criar o catálogo `clima_openmeteo`, os schemas `bronze`, `silver` e `gold`, nem os volumes `landing` e `checkpoints`. A primeira task do Job, `setup`, cria o que estiver faltando e não altera o que já existe. As pastas de landing e checkpoints também são criadas por ela.
-
-Valida o `databricks.yml` sem alterar nada no workspace. Resultado esperado: a CLI reporta o bundle como válido, sem erros.
-
-```bash
-databricks bundle validate --target dev --profile <perfil>
-```
-
-Envia o bundle ao workspace (target `dev`), com os notebooks e a definição do Job. Resultado esperado: o deploy termina sem erros, e o Job `clima_openmeteo` aparece em Workflows.
-
-```bash
-databricks bundle deploy --target dev --profile <perfil>
-```
-
-Executa o Job. Resultado esperado: as quatro tasks (`extract`, `bronze`, `silver`, `gold`) terminam verdes, com o status de sucesso do run e um link para acompanhar a execução.
-
-```bash
-databricks bundle run clima_openmeteo --target dev --profile <perfil>
-```
-
-Para revisões, rode o Job com `reextrair = true`. Para outra cidade ou outro período, use *Run now with different parameters*.
-
 ## Onde travou
 
 - **Primeira execução (run `896103797386921`):** `extract` e `bronze` passaram, e `silver` falhou com `INVALID_EXTRACT_BASE_FIELD_TYPE`. O Auto Loader lia todas as colunas como string, e a coluna `resposta` não virava struct. A correção foi `cloudFiles.inferColumnTypes = true`. A tabela Bronze e os checkpoints foram apagados e refeitos, no commit `f76969c`.
@@ -188,4 +189,5 @@ Para revisões, rode o Job com `reextrair = true`. Para outra cidade ou outro pe
 
 ## Autor
 
-Projeto desenvolvido por [leroma-dev](https://github.com/leroma-dev) como projeto final do curso.
+Desenvolvedor: Leandro Mattos
+Trilha: Desafio Engenheiro de Dados Pleno (API | Databricks | Medalhão | Unity Catalog | Delta Lake | Bundle | CI/CD)
